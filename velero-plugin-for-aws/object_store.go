@@ -38,7 +38,7 @@ import (
 	"github.com/pkg/errors"
 	"github.com/sirupsen/logrus"
 
-	veleroplugin "github.com/vmware-tanzu/velero/pkg/plugin/framework"
+	veleroplugin "github.com/velero-io/velero/pkg/plugin/framework"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
@@ -480,7 +480,7 @@ func (o *ObjectStore) ListObjects(bucket, prefix string) ([]string, error) {
 	}
 	// ensure that returned objects are in a consistent order so that the deletion logic deletes the objects before
 	// the pseudo-folder prefix object for s3 providers (such as Quobyte) that return the pseudo-folder as an object.
-	// See https://github.com/vmware-tanzu/velero/pull/999
+	// See https://github.com/velero-io/velero/pull/999
 	sort.Sort(sort.Reverse(sort.StringSlice(ret)))
 
 	return ret, nil
