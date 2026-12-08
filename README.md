@@ -20,23 +20,21 @@ Below is a listing of plugin versions and respective Velero versions that are co
 
 | Plugin Version | Velero Version |
 |----------------|----------------|
+| v1.15.x        | v1.19.x        |
 | v1.14.x        | v1.18.x        |
 | v1.13.x        | v1.17.x        |
 | v1.12.x        | v1.16.x        |
-| v1.11.x        | v1.15.x        |
-| v1.10.x        | v1.14.x        |
-| v1.9.x         | v1.13.x        |
 
 ## Non-AWS S3 compatible provider known issues with plugin v1.13.x (aws-sdk-go-v2):
 | Cloud Provider      |Notes|Velero Issue|Cloud Provider Issue|
 |-|-|-|-|
-|Google Cloud Storage|[Should use GCP plugin instead](https://github.com/vmware-tanzu/velero-plugin-for-gcp)||https://issuetracker.google.com/issues/256641357|
-|Net App|`operation error S3: PutObject, https response error StatusCode: 501, RequestID: , HostID: , api error NotImplemented: The s3 command you requested is not implemented.`|https://github.com/vmware-tanzu/velero/issues/7828 https://github.com/vmware-tanzu/velero/issues/8152|[Fixed in ONTAP Release 9.15.1P2.](https://github.com/vmware-tanzu/velero/issues/8152#issuecomment-2464471703:~:text=issue%20is%20fixed%20using%20latest%20version%20NetApp%20Release%209.15.1P2.) <br> [Fixed in Net App StorageGRID® Version 11.8.0.7](https://github.com/vmware-tanzu/velero/issues/7828#issuecomment-2507228050)|
-|Oracle||https://github.com/vmware-tanzu/velero/issues/8013||
-|IBM COS|checksumAlgorithm="" should work if [retention is not enabled](https://github.com/vmware-tanzu/velero/issues/7543#issuecomment-2225803682)|https://github.com/vmware-tanzu/velero/issues/7543||
+|Google Cloud Storage|[Should use GCP plugin instead](https://github.com/velero-io/velero-plugin-for-gcp)||https://issuetracker.google.com/issues/256641357|
+|Net App|`operation error S3: PutObject, https response error StatusCode: 501, RequestID: , HostID: , api error NotImplemented: The s3 command you requested is not implemented.`|https://github.com/velero-io/velero/issues/7828 https://github.com/velero-io/velero/issues/8152|[Fixed in ONTAP Release 9.15.1P2.](https://github.com/velero-io/velero/issues/8152#issuecomment-2464471703:~:text=issue%20is%20fixed%20using%20latest%20version%20NetApp%20Release%209.15.1P2.) <br> [Fixed in Net App StorageGRID® Version 11.8.0.7](https://github.com/velero-io/velero/issues/7828#issuecomment-2507228050)|
+|Oracle||https://github.com/velero-io/velero/issues/8013||
+|IBM COS|checksumAlgorithm="" should work if [retention is not enabled](https://github.com/velero-io/velero/issues/7543#issuecomment-2225803682)|https://github.com/velero-io/velero/issues/7543||
 |Hitachi Content Platform (HCP)||||
-|Cloudian||https://github.com/vmware-tanzu/velero/issues/8264||
-|Qumulo|not compatible with `x-id`, etc.|https://github.com/vmware-tanzu/velero/issues/8312||||
+|Cloudian||https://github.com/velero-io/velero/issues/8264||
+|Qumulo|not compatible with `x-id`, etc.|https://github.com/velero-io/velero/issues/8312||||
 |Ceph S3|checksumAlgorithm="" to avoid `api error XAmzContentSHA256Mismatch`||||
 |Backblaze B2|checksumAlgorithm="" to avoid `api error XAmzContentSHA256Mismatch`||||
 ## Filing issues
@@ -281,7 +279,7 @@ Install Velero, including all prerequisites, into the cluster and start the depl
 ```bash
 velero install \
     --provider aws \
-    --plugins velero/velero-plugin-for-aws:v1.13.0 \
+    --plugins velero/velero-plugin-for-aws:v1.15.0 \
     --bucket $BUCKET \
     --backup-location-config region=$REGION \
     --snapshot-location-config region=$REGION \
@@ -293,7 +291,7 @@ velero install \
 ```bash
 velero install \
     --provider aws \
-    --plugins velero/velero-plugin-for-aws:v1.13.0 \
+    --plugins velero/velero-plugin-for-aws:v1.15.0 \
     --bucket $BUCKET \
     --backup-location-config region=$REGION \
     --snapshot-location-config region=$REGION \
@@ -397,6 +395,28 @@ The format for `customerKeyEncryptionSecret` is `secretName/key`, where:
 The secret must exist in the same namespace as Velero (determined by the `VELERO_NAMESPACE` environment variable).
 
 ### Important Notes about SSE-C
+
+- **New S3 buckets require SSE-C to be explicitly enabled.** As of April 2026, AWS disables SSE-C by default on all new S3 general purpose buckets. You must enable it on the bucket before use, otherwise S3 will return HTTP 403 (Access Denied) on all SSE-C operations. Enable SSE-C with the AWS CLI:
+
+  ```bash
+  aws s3api put-bucket-encryption \
+    --bucket $BUCKET \
+    --server-side-encryption-configuration '{
+      "Rules": [{
+        "ApplyServerSideEncryptionByDefault": {
+          "SSEAlgorithm": "AES256"
+        },
+        "BucketKeyEnabled": false,
+        "BlockedEncryptionTypes": {
+          "EncryptionType": ["NONE"]
+        }
+      }]
+    }'
+  ```
+
+  For more details, see the [AWS documentation](https://docs.aws.amazon.com/AmazonS3/latest/userguide/blocking-unblocking-s3-c-encryption-gpb.html).
+
+  **If you do not need customer-managed keys, consider using SSE-KMS (`kmsKeyId`) instead.** SSE-KMS does not require this extra bucket configuration step and supports key rotation managed by AWS KMS.
 
 - The customer key must be exactly 32 bytes
 - You cannot use SSE-C in combination with `kmsKeyId`
@@ -552,9 +572,9 @@ Additionally, the KMS key policy must allow the EC2 service to use the key:
 [15]: #create-s3-bucket
 [16]: #option-1-set-permissions-with-an-iam-user
 [17]: https://kubernetes.io/docs/concepts/configuration/secret/
-[101]: https://github.com/vmware-tanzu/velero-plugin-for-aws/workflows/Main%20CI/badge.svg
-[102]: https://github.com/vmware-tanzu/velero-plugin-for-aws/actions?query=workflow%3A"Main+CI"
-[103]: https://github.com/vmware-tanzu/velero/issues/new/choose
+[101]: https://github.com/velero-io/velero-plugin-for-aws/workflows/Main%20CI/badge.svg
+[102]: https://github.com/velero-io/velero-plugin-for-aws/actions?query=workflow%3A"Main+CI"
+[103]: https://github.com/velero-io/velero/issues/new/choose
 
 
 ## License
