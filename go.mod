@@ -105,4 +105,4 @@ require (
 
 exclude github.com/kcp-dev/kcp/sdk v0.0.0-00010101000000-000000000000
 
-replace github.com/vmware-tanzu/velero => github.com/openshift/velero oadp-1.5
+replace github.com/vmware-tanzu/velero => github.com/openshift/velero v0.10.2-0.20261211155450-a552444dc44a
