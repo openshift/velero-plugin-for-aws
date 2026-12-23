@@ -163,8 +163,8 @@ github.com/onsi/ginkgo/v2 v2.28.3 h1:4JvMdwtFU0imd8fHx25OJXoDMRexnf8v5NHKYSTTji4
 github.com/onsi/ginkgo/v2 v2.28.3/go.mod h1:+aXOY+vzZ5mu2iI2HpTZUPmM//oQfsNFX6gU9kNcA44=
 github.com/onsi/gomega v1.40.0 h1:Vtol0e1MghCD2ZVIilPDIg44XSL9l2QAn8ZNaljWcJc=
 github.com/onsi/gomega v1.40.0/go.mod h1:M/Uqpu/8qTjtzCLUA2zJHX9Iilrau25x1PdoSRbWh5A=
-github.com/openshift/velero v0.10.2-0.20261217000130-73b13c16347c h1:c+TW+Gm97P0MBhC3w8bhf/7vHMOBbYD/lc5Ta5epcuE=
-github.com/openshift/velero v0.10.2-0.20261217000130-73b13c16347c/go.mod h1:WyGUt9vudQk/ziT2v+nXFn7gk0HORVRSCwhhtb85N5Q=
+github.com/openshift/velero v0.10.2-0.20261222212854-7bdf64a48197 h1:12oJYKW/zGCQw61jAugyOEmYtsUW/Qj90kf6odNcszY=
+github.com/openshift/velero v0.10.2-0.20261222212854-7bdf64a48197/go.mod h1:UTftLkVq4xfentsvH9eN0HPkaD3lHSXA8KE+LqUOxXs=
 github.com/pingcap/errors v0.11.4 h1:lFuQV/oaUMGcD2tqt+01ROSmJs75VG1ToEOkZIZ4nE4=
 github.com/pingcap/errors v0.11.4/go.mod h1:Oi8TUi2kEtXXLMJk9l1cGmz20kV3TaQ0usTwv5KuLY8=
 github.com/pkg/diff v0.0.0-20210226163009-20ebb0f2a09e/go.mod h1:pJLUxLENpZxwdsKMEsNbx1VGcRFpLqf3715MtcvvzbA=
